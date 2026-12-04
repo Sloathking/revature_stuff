@@ -4,14 +4,15 @@ import java.util.List;
 import java.util.Scanner;
 
 import com.banking.BankOperations;
-import com.banking.Main;
+import com.banking.exception.InsufficientBalanceException;
+import com.banking.exception.InvalidAccountException;
 import com.banking.model.*;
 
 // Declares banking operations that the application supports
 public class BankingOperations implements BankOperations {
 
 	@Override
-	public Customer createCustomer(Scanner sc) {
+	public int createCustomer(Scanner sc) {
 		System.out.println("Creating new customer...");
 		
 		System.out.print("Enter customer name: ");
@@ -23,12 +24,12 @@ public class BankingOperations implements BankOperations {
 		System.out.print("Enter customer phone number: ");
 		String phoneNumber = sc.nextLine();
 		
-		return new Customer(name, email, phoneNumber);
+		return -1;
 		
 	}
 
 	@Override
-	public Account createAccount(Scanner sc) {
+	public long createAccount(Scanner sc) {
 		System.out.println("Creating new account...");
 		
 		System.out.print("Enter customer ID: ");
@@ -42,61 +43,40 @@ public class BankingOperations implements BankOperations {
 		double balance = sc.nextDouble();
 		sc.nextLine();
 		
-		return new Account(custId, accType, balance);
+		return -1;
 	}
 
 	@Override
-	public void customerDetails(Scanner sc) {
-		// TODO Auto-generated method stub
-		System.out.print("Enter Customer ID: ");
-		int i = sc.nextInt();
-		sc.nextLine();
-		Customer temp = Main.getCustomer(i - 1);
-		if (temp == null) {
-			System.out.println("No customer by that ID.");
-			return;
-		}
-		System.out.println(temp);
-		sc.nextLine();
+	public Customer getCustomer(Scanner sc) {
+		System.out.println("TODO: implement getCustomer - returns null");
+		return null;
 	}
 
 	@Override
-	public void depositMoney(Scanner sc) {
-		// TODO Auto-generated method stub
+	public void deposit(Scanner sc) throws InvalidAccountException {
+		System.out.println("TODO: implement deposit()");
+	}
+
+	@Override
+	public void withdraw(Scanner sc) throws InvalidAccountException, InsufficientBalanceException {
+		System.out.println("TODO: implement withdraw()");
+	}
+
+	@Override
+	public void getBalance(Scanner sc) {
+		System.out.println("TODO: implement getBalance()");
+	}
+
+	@Override
+	public void transfer(Scanner sc) throws InvalidAccountException, InsufficientBalanceException {
+		System.out.println("TODO: impletment transfer()");
 		
 	}
 
 	@Override
-	public void withdrawMoney(Scanner sc) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void checkAccountBalance(Scanner sc) {
-		// TODO Auto-generated method stub
-		System.out.print("Enter Customer ID: ");
-		int i = sc.nextInt();
-		sc.nextLine();
-		List<Account> temp = Main.getCustomerAccounts(i);
-		if (temp.isEmpty()) {
-			System.out.println("No accounts for that ID.");
-			return;
-		}
-		System.out.println(temp);
-		sc.nextLine();
-	}
-
-	@Override
-	public void transferMoney(Scanner sc) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void viewTransactionHistory(Scanner sc) {
-		// TODO Auto-generated method stub
-		
+	public List<Transaction> getTransactionHistory(Scanner sc) {
+		System.out.println("TODO: impletment getTransactionHistory()");
+		return null;
 	}
 	
 }

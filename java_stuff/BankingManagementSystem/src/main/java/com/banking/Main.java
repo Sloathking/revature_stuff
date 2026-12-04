@@ -2,33 +2,21 @@ package com.banking;
 
 import java.util.Scanner;
 import java.util.List;
+import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.InputMismatchException;
 
 import com.banking.operations.BankingOperations;
+import com.banking.database.DBConnection;
+import com.banking.exception.InsufficientBalanceException;
+import com.banking.exception.InvalidAccountException;
 import com.banking.model.*;
 
 public class Main {
-	static List<Customer> customers = new ArrayList<>(Arrays.asList(
-			new Customer("Jonathan Joestar", "jonathan.joestar@email.com", "123-456-7890"),
-			new Customer("Dio Brando", "dio.brando@email.com", "123-456-7890"),
-			new Customer("Robert Speedwagon", "robert.speedwagon@email.com", "123-456-7890"),
-			new Customer("Lisa Lisa", "lisa2@email.com", "123-456-7890"),
-			new Customer("Joseph Joestar", "joseph.joestar@email.com", "123-456-7890")
-			));
-	
-	static List<Account> accounts = new ArrayList<>(Arrays.asList(
-			new Account(1, "Checking", 150),
-			new Account(1, "Savings", 3000),
-			new Account(2, "Checking", 10000),
-			new Account(2, "Savings", 1),
-			new Account(3, "Checking", 2300)
-			));
 
 	public static void main(String[] args) {
 		// Application entry point; displays the menu and controls the console workflow
-		
 		boolean running = true;
 		
 		BankOperations bank = new BankingOperations();
@@ -43,28 +31,28 @@ public class Main {
 			
 				switch (choice) {
 				case 1:	// Create Customer
-					customers.add(bank.createCustomer(sc));
+					bank.createCustomer(sc);
 					break;
 				case 2:	// Create bank account
-					accounts.add(bank.createAccount(sc));
+					bank.createAccount(sc);
 					break;
 				case 3:	// View customer details
-					bank.customerDetails(sc);
+					bank.getCustomer(sc);
 					break;
 				case 4:	// Deposit money
-					bank.depositMoney(sc);
+					bank.deposit(sc);
 					break;
 				case 5:	// Withdraw money
-					bank.withdrawMoney(sc);
+					bank.withdraw(sc);
 					break;
 				case 6:	// Check account balance
-					bank.checkAccountBalance(sc);
+					bank.getBalance(sc);
 					break;
 				case 7:	// Transfer money
-					bank.transferMoney(sc);
+					bank.transfer(sc);
 					break;
 				case 8:	// View transaction history
-					bank.viewTransactionHistory(sc);
+					bank.getTransactionHistory(sc);
 					break;
 				case 9:	// Exit
 					running = false;
@@ -77,6 +65,12 @@ public class Main {
 			catch (InputMismatchException e) {
 				sc.nextLine();
 				System.out.println("Only enter a valid number choice!");
+			}
+			catch (InvalidAccountException e) {
+				e.printStackTrace();
+			}
+			catch (InsufficientBalanceException e) {
+				e.printStackTrace();
 			}
 		}
 		sc.close();
@@ -97,29 +91,5 @@ public class Main {
 		System.out.println("8. View Transaction History");
 		System.out.println("9. Exit");
 		System.out.print("Enter your choice: ");
-	}
-	
-	public static Customer getCustomer(int ind) {
-		if (ind >= customers.size()) {
-			System.out.println("Invalid index");
-			return null;
-		}
-		return customers.get(ind);
-	}
-	
-	public static List<Customer> getCustomers() {
-		return customers;
-	}
-	
-	public static List<Account> getCustomerAccounts(int custId) {
-		List<Account> temps = new ArrayList<>();
-		for (Account a : accounts)
-			if (a.getCustomerId() == custId)
-				temps.add(a);
-		return temps;
-	}
-	
-	public static List<Account> getAccounts() {
-		return accounts;
 	}
 }
