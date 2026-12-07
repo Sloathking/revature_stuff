@@ -1,65 +1,70 @@
 package com.banking.utility;
 
-import java.util.InputMismatchException;
+import java.math.BigDecimal;
 import java.util.Scanner;
 
 public class InputUtility {
-	// long
-	Long getLong() {
-		try {
-			Scanner sc = new Scanner(System.in);
-			Long num = sc.nextLong();
-			
-			sc.close();
-			return num;
-		}
-		catch (InputMismatchException e) {
-			e.printStackTrace();
-		}
-		return null;
+	
+	private static final Scanner sc = new Scanner(System.in);
+	
+	private InputUtility() { }
+	
+	public static void close() {
+		sc.close();
 	}
 	
-	// int
-	Integer getInt() {
-		try {
-			Scanner sc = new Scanner(System.in);
-			Integer num = sc.nextInt();
-			sc.close();
-			return num;
+	public static void pause() {
+		sc.nextLine();
+		sc.close();
+	}
+	
+	public static Long readLong(String prompt) {
+		while (true) {
+			System.out.print(prompt);
+			try {
+				return Long.parseLong(sc.nextLine().trim());
+			}
+			catch (NumberFormatException e) {
+				System.out.println("Please enter a valid whole number");
+			}
 		}
-		catch (InputMismatchException e) {
-			e.printStackTrace();
+	}
+	
+	public static Integer readInt(String prompt) {
+		while (true) {
+			System.out.print(prompt);
+			try {
+				return Integer.parseInt(sc.nextLine().trim());
+			}
+			catch (NumberFormatException e) {
+				System.out.println("Please enter a valid number");
+			}
 		}
-		return null;
 	}
 	
 	// string
-	String getString() {
-		try {
-			Scanner sc = new Scanner(System.in);
-			String s = sc.nextLine();
-			sc.close();
-			return s;
+	public static String readString(String prompt) {
+		while (true) {
+			System.out.print(prompt);
+			String line = sc.nextLine().trim();
+			if (!line.isEmpty()) return line;
+			System.out.println("Input cannot be empty.");
 		}
-		catch (InputMismatchException e) {
-			e.printStackTrace();
-		}
-		return null;
 	}
 	
 	// double
-	Double getDouble() {
-		try {
-			Scanner sc = new Scanner(System.in);
-			Double num = sc.nextDouble();
-			sc.close();
-			return num;
+	public static BigDecimal readAmount(String prompt) {
+		while (true) {
+			System.out.print(prompt);
+			try {
+				BigDecimal value = new BigDecimal(sc.nextLine().trim());
+				if (value.compareTo(BigDecimal.ZERO) > 0) return value;
+				System.out.println("Amount must be greater than zero.");
+			}
+			catch (NumberFormatException e) {
+				System.out.println("Please enter a valid whole number");
+			}
 		}
-		catch (InputMismatchException e) {
-			e.printStackTrace();
-		}
-		return null;
 	}
 	
-	// date
 }

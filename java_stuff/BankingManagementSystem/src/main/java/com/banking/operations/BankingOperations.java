@@ -15,12 +15,13 @@ import com.banking.database.DBConnection;
 import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.InvalidAccountException;
 import com.banking.model.*;
+import com.banking.utility.InputUtility;
 
 // Declares banking operations that the application supports
 public class BankingOperations implements BankOperations {
-	
+
 	@Override
-	public int insertCustomer(String name, String email, String number) {
+	public Integer createCustomer(String name, String email, String phoneNumber) {
 		String sql = "insert into customers (customer_name, email, phone) values (?, ?, ?)";
 		try (
 				Connection conn = DBConnection.getConnection();
@@ -28,7 +29,7 @@ public class BankingOperations implements BankOperations {
 				) {
 			st.setString(1, name);
 			st.setString(2, email);
-			st.setString(3, number);
+			st.setString(3, phoneNumber);
 			int rowsAffected = st.executeUpdate();
 			if (rowsAffected != 1) System.out.println("Failed to insert correct number of rows");
 			try (ResultSet keys = st.getGeneratedKeys()) {
@@ -39,26 +40,6 @@ public class BankingOperations implements BankOperations {
 			e.printStackTrace();
 		}
 		return -1;
-	}
-
-	@Override
-	public void createCustomer(Scanner sc) {
-		System.out.println("Creat new customer...");
-		
-		System.out.print("Enter customer name: ");
-		String name = sc.nextLine();
-		
-		System.out.print("Enter customer email: ");
-		String email = sc.nextLine();
-		
-		System.out.print("Enter customer phone number: ");
-		String phoneNumber = sc.nextLine();
-		
-		int id = insertCustomer(name,  email, phoneNumber);
-		if (id != -1)
-			System.out.println("Customer created - ID: " + id);
-		else
-			System.out.println("Customer not created.");
 	}
 	
 	@Override
@@ -101,77 +82,16 @@ public class BankingOperations implements BankOperations {
 		
 		return res;
 	}
-	
+
 	@Override
-	public void updateCustomer(Customer cust) {
-		String sql = "update customers set customer_name=?, email=?, phone=? where customer_id=?";
-		
-		try (
-				Connection conn = DBConnection.getConnection();
-				PreparedStatement st = conn.prepareStatement(sql);
-				) {
-			st.setString(1, cust.getName());
-			st.setString(2, cust.getEmail());
-			st.setString(3, cust.getPhoneNumber());
-			st.setInt(4, cust.getId());
-			
-			int rowsAffected = st.executeUpdate();
-			if (rowsAffected != 1)
-				System.out.println("Failed to update correct number of rows");
-		}
-		catch (SQLException e) {
-			e.printStackTrace();
-		}
-	}
-	
-	@Override
-	public void updateCustomerInfo(Scanner sc) {
-		System.out.print("Enter Customer ID to update: ");
-		int id = sc.nextInt();
-		sc.nextLine();
-		
-		Customer cust = getCustomer(id);
-		if (cust == null) {
-			System.out.println("No account found.");
-			return;
-		}
-		
-		System.out.println("Fields: Name, Email, Phone");
-		System.out.print("Which field to update? ");
-		String choice = sc.nextLine();
-		if (choice.equalsIgnoreCase("Name")) {
-			System.out.print("Enter new name: ");
-			String name = sc.nextLine();
-			cust.setName(name);
-		}
-		else if (choice.equalsIgnoreCase("Email")) {
-			System.out.print("Enter new email: ");
-			String email = sc.nextLine();
-			cust.setEmail(email);
-		}
-		else if (choice.equalsIgnoreCase("Phone")) {
-			System.out.print("Enter new phone number: ");
-			String phone = sc.nextLine();
-			cust.setPhoneNumber(phone);
-		}
-		else {
-			System.out.println("Invalid field selected!");
-			return;
-		}
-		
-		updateCustomer(cust);
-	}
-	
-	@Override
-	public long insertAccount(int custId, String accType, double balance) {
-		String sql = "insert into accounts (customer_id, account_type, balance) values (?, ?, ?)";
+	public Long createAccount(int custId, String accType) {
+		String sql = "insert into accounts (customer_id, account_type) values (?, ?)";
 		try (
 				Connection conn = DBConnection.getConnection();
 				PreparedStatement st = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
 				) {
 			st.setInt(1, custId);
 			st.setString(2, accType);
-			st.setDouble(3, balance);
 			int rowsAffected = st.executeUpdate();
 			if (rowsAffected != 1) System.out.println("Failed to insert correct number of rows");
 			try (ResultSet keys = st.getGeneratedKeys()) {
@@ -182,45 +102,7 @@ public class BankingOperations implements BankOperations {
 			e.printStackTrace();
 		}
 		
-		return -1;
-	}
-
-	@Override
-	public void createAccount(Scanner sc) {
-		System.out.println("Creating new account...");
-		
-		System.out.print("Enter customer ID: ");
-		int custId = sc.nextInt();
-		sc.nextLine();
-		String accType = "";
-		
-		boolean running = true;
-		try {
-			while (running) {
-				System.out.println("1 - Checking | 2 - Savings");
-				System.out.print("Which type of account: ");
-				int accChoice = sc.nextInt();
-				sc.nextLine();
-				switch (accChoice) {
-				case 1:
-					accType = "checking";
-					running = false;
-					break;
-				case 2:
-					running = false;
-					accType = "savings";
-					break;
-				default:
-					System.out.println("Invalid Choice");
-				}
-			}
-		}
-		catch (InputMismatchException e) {
-			e.printStackTrace();
-		}
-		
-		long id = insertAccount(custId, accType, 0);
-		System.out.println("Account Id: " + id);
+		return null;
 	}
 	
 	@Override
@@ -264,14 +146,14 @@ public class BankingOperations implements BankOperations {
 		return res;
 	}
 	
-	public void updateBalance(long accId, double val) {
-		String sql = "update accounts set balance=(balance + ?) where account_number=?";
+	public void updateBalance(long accId, double balance) {
+		String sql = "update accounts set balance=? where account_number=?";
 		
 		try (
 				Connection conn = DBConnection.getConnection();
 				PreparedStatement st = conn.prepareStatement(sql);
 				) {
-			st.setDouble(1, val);
+			st.setDouble(1, balance);
 			st.setLong(2, accId);
 			
 			int rowsAffected = st.executeUpdate();
@@ -284,7 +166,7 @@ public class BankingOperations implements BankOperations {
 	}
 	
 	@Override
-	public Transaction getTransaction(Scanner sc) {
+	public Transaction getTransaction() {
 		return null;
 	}
 
@@ -296,17 +178,17 @@ public class BankingOperations implements BankOperations {
 	}
 	
 	@Override
-	public void deposit(Scanner sc) throws InvalidAccountException {
+	public void deposit() throws InvalidAccountException {
 		System.out.println("TODO: implement deposit()");
 	}
 
 	@Override
-	public void withdraw(Scanner sc) throws InvalidAccountException, InsufficientBalanceException {
+	public void withdraw() throws InvalidAccountException, InsufficientBalanceException {
 		System.out.println("TODO: implement withdraw()");
 	}
 
 	@Override
-	public void transfer(Scanner sc) throws InvalidAccountException, InsufficientBalanceException {
+	public void transfer() throws InvalidAccountException, InsufficientBalanceException {
 		System.out.println("TODO: impletment transfer()");
 		
 	}
