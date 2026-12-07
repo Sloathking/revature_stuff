@@ -1,14 +1,14 @@
 package com.cts;
 
 import com.cts.model.Employee;
-import com.cts.repo.EmployeeRepo;
-import com.cts.repo.EmployeeRepoImpl;
+import com.cts.repo.EmployeeDAO;
+import com.cts.repo.EmployeeDAOImpl;
 import com.cts.service.EmployeeService;
 
 public class UseEmployee {
 
 	public static void main(String[] args) {
-		EmployeeRepo empRepo = new EmployeeRepoImpl();
+		EmployeeDAO empRepo = new EmployeeDAOImpl();
 		EmployeeService empServ = new EmployeeService(empRepo);
 		
 		Employee e1 = new Employee(1l, "Dio Brando", "Trainee", 1000.0);

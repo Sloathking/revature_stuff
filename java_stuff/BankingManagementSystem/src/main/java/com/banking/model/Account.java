@@ -1,29 +1,36 @@
 package com.banking.model;
 
-import java.time.Instant;
+import java.time.LocalDate;
 
 public class Account {
-	private static int accountNumber = 0;
-	private int accId;
+	private long accId;
 	private int customerId;
 	private String accountType;
 	private double balance;
-	Instant createdDate;
+	LocalDate createdDate;
 	
-	public Account(int custId, String accType, double bal) {
-		this.accId = ++accountNumber;
+	public Account() {}
+	
+	public Account(long accId, int custId, String accType, double bal) {
+		this.accId = accId;
 		this.customerId = custId;
 		this.accountType = accType;
 		this.balance = bal;
-		this.createdDate = Instant.now();
+		this.createdDate = LocalDate.now();
+	}
+
+	@Override
+	public String toString() {
+		return "Account [accId=" + accId + ", customerId=" + customerId + ", accountType=" + accountType + ", balance="
+				+ balance + ", createdDate=" + createdDate + "]";
 	}
 
 	// getters / setters
-	public int getAccId() {
+	public long getAccId() {
 		return accId;
 	}
 
-	public void setAccId(int accId) {
+	public void setAccId(long accId) {
 		this.accId = accId;
 	}
 
@@ -51,11 +58,11 @@ public class Account {
 		this.balance = balance;
 	}
 
-	public Instant getCreatedDate() {
+	public LocalDate getCreatedDate() {
 		return createdDate;
 	}
 
-	public void setCreatedDate(Instant createdDate) {
+	public void setCreatedDate(LocalDate createdDate) {
 		this.createdDate = createdDate;
 	}
 	

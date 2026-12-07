@@ -2,7 +2,7 @@ package com.cts.repo;
 
 import com.cts.model.Employee;
 
-public class EmployeeRepoImpl implements EmployeeRepo {
+public class EmployeeDAOImpl implements EmployeeDAO {
 
 	private Employee[] employees = new Employee[5];
 	

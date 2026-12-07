@@ -2,7 +2,7 @@ package com.cts.repo;
 
 import com.cts.model.*;
 
-public interface EmployeeRepo {
+public interface EmployeeDAO {
 	
 	Employee[] findAllEmployees();
 	

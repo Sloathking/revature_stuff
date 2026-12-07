@@ -1,12 +1,12 @@
 package com.cts.service;
 
 import com.cts.model.Employee;
-import com.cts.repo.EmployeeRepo;
+import com.cts.repo.EmployeeDAO;
 
 public class EmployeeService {
-	private final EmployeeRepo empRepo;
+	private final EmployeeDAO empRepo;
 	
-	public EmployeeService(EmployeeRepo empRepo) {
+	public EmployeeService(EmployeeDAO empRepo) {
 		this.empRepo = empRepo;
 	}
 	

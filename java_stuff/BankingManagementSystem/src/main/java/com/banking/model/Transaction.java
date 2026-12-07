@@ -1,32 +1,31 @@
 package com.banking.model;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 public class Transaction {
-	static private int transactionNum = 0;
 	private int transactionId;
 	private int accountNumber;
 	private String transactionType;
 	private double amount;
 	private String transactionRef;
-	private Instant transactionDate;
+	private LocalDateTime transactionDate;
 	
-	public Transaction(int accNum, String transType, double amt, String transRef) {
-		this.transactionId = ++transactionNum;
+	public Transaction() {}
+	
+	public Transaction(int transId, int accNum, String transType, double amt, String transRef) {
+		this.transactionId = transId;
 		this.accountNumber = accNum;
 		this.transactionType = transType;
 		this.amount = amt;
 		this.transactionRef = transRef;
-		this.transactionDate = Instant.now();
+		this.transactionDate = LocalDateTime.now();
 	}
 
-	// getters / setters
-	public static int getTransactionNum() {
-		return transactionNum;
-	}
-
-	public static void setTransactionNum(int transactionNum) {
-		Transaction.transactionNum = transactionNum;
+	@Override
+	public String toString() {
+		return "Transaction [transactionId=" + transactionId + ", accountNumber=" + accountNumber + ", transactionType="
+				+ transactionType + ", amount=" + amount + ", transactionRef=" + transactionRef + ", transactionDate="
+				+ transactionDate + "]";
 	}
 
 	public int getTransactionId() {
@@ -69,13 +68,12 @@ public class Transaction {
 		this.transactionRef = transactionRef;
 	}
 
-	public Instant getTransactionDate() {
+	public LocalDateTime getTransactionDate() {
 		return transactionDate;
 	}
 
-	public void setTransactionDate(Instant transactionDate) {
+	public void setTransactionDate(LocalDateTime transactionDate) {
 		this.transactionDate = transactionDate;
 	}
-	
 	
 }

@@ -15,14 +15,14 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import com.cts.model.Employee;
-import com.cts.repo.EmployeeRepo;
+import com.cts.repo.EmployeeDAO;
 import com.cts.service.EmployeeService;
 
 public class EmployeeServiceTest {
 
 	// creates mock obj of EmployeeRepo
 	@Mock
-	private EmployeeRepo empRepo;
+	private EmployeeDAO empRepo;
 	
 	// inject mock EmployeeRepo into EmpService
 	@InjectMocks

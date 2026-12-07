@@ -1,15 +1,16 @@
 package com.banking.model;
 
 public class Customer {
-	private static int customerNumber = 0;
 	
 	private int id;
 	private String name;
 	private String email;
 	private String phoneNumber;
 	
-	public Customer(String name, String email, String phoneNumber) {
-		this.id = ++customerNumber;
+	public Customer() {}
+	
+	public Customer(int id, String name, String email, String phoneNumber) {
+		this.id = id;
 		this.name = name;
 		this.email = email;
 		this.phoneNumber = phoneNumber;
