@@ -1,27 +1,25 @@
 package com.banking.operations;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.InputMismatchException;
 import java.util.List;
-import java.util.Scanner;
 
 import com.banking.BankOperations;
 import com.banking.database.DBConnection;
 import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.InvalidAccountException;
 import com.banking.model.*;
-import com.banking.utility.InputUtility;
+import com.banking.utility.NumberGenerator;
 
-// Declares banking operations that the application supports
 public class BankingOperations implements BankOperations {
 
 	@Override
-	public Integer createCustomer(String name, String email, String phoneNumber) {
+	public Integer createCustomer(String name, String email, String phoneNumber) throws SQLException {
 		String sql = "insert into customers (customer_name, email, phone) values (?, ?, ?)";
 		try (
 				Connection conn = DBConnection.getConnection();
@@ -33,17 +31,14 @@ public class BankingOperations implements BankOperations {
 			int rowsAffected = st.executeUpdate();
 			if (rowsAffected != 1) System.out.println("Failed to insert correct number of rows");
 			try (ResultSet keys = st.getGeneratedKeys()) {
-				if (keys.next())
-					return keys.getInt(1);
+				if (keys.next()) return keys.getInt(1);
+				throw new SQLException("No customer ID was generated");
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
 		}
-		return -1;
 	}
 	
 	@Override
-	public Customer getCustomer(int id) {
+	public Customer getCustomer(int id) throws SQLException {
 		String sql = "select customer_id, customer_name, email, phone from customers where customer_id = ?";
 		
 		try (Connection conn = DBConnection.getConnection();
@@ -51,19 +46,14 @@ public class BankingOperations implements BankOperations {
 				) {
 			st.setInt(1, id);
 			try (ResultSet rs = st.executeQuery()) {
-				if (rs.next()) {
-					Customer temp = mapCustomer(rs);
-					return temp;
-				}
+				if (rs.next()) return mapCustomer(rs);
+				else throw new SQLException("No customer account was found.");
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
 		}
-		return null;
 	}
 	
 	@Override
-	public List<Customer>getCustomers() {
+	public List<Customer>getCustomers() throws SQLException {
 		String sql = "select customer_id, customer_name, email, phone from customers";
 		List<Customer> res = new ArrayList<>();
 		
@@ -73,18 +63,15 @@ public class BankingOperations implements BankOperations {
 				ResultSet rs = st.executeQuery(sql);
 				) {
 			while (rs.next()) {
-				Customer cust = mapCustomer(rs);
-				res.add(cust);
+				res.add(mapCustomer(rs));
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
 		}
 		
 		return res;
 	}
 
 	@Override
-	public Long createAccount(int custId, String accType) {
+	public Long createAccount(int custId, String accType) throws SQLException {
 		String sql = "insert into accounts (customer_id, account_type) values (?, ?)";
 		try (
 				Connection conn = DBConnection.getConnection();
@@ -94,19 +81,15 @@ public class BankingOperations implements BankOperations {
 			st.setString(2, accType);
 			int rowsAffected = st.executeUpdate();
 			if (rowsAffected != 1) System.out.println("Failed to insert correct number of rows");
-			try (ResultSet keys = st.getGeneratedKeys()) {
-				if (keys.next())
-					return keys.getLong(1);
+			try (ResultSet rs = st.getGeneratedKeys()) {
+				if (rs.next()) return rs.getLong(1);
+				else throw new SQLException("Account not created!");
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
 		}
-		
-		return null;
 	}
 	
 	@Override
-	public Account getAccount(long id) {
+	public Account getAccount(long id) throws InvalidAccountException, SQLException {
 		String sql = "select account_number, customer_id, account_type, balance, created_date from accounts where account_number = ?";
 		
 		try (Connection conn = DBConnection.getConnection();
@@ -114,19 +97,15 @@ public class BankingOperations implements BankOperations {
 				) {
 			st.setLong(1, id);
 			try (ResultSet rs = st.executeQuery()) {
-				if (rs.next()) {
-					Account temp = mapAccount(rs);
-					return temp;
-				}
+				if (rs.next())
+					return mapAccount(rs);
+				else throw new InvalidAccountException("Account not found: " + id);
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
 		}
-		return null;
 	}
 	
 	@Override
-	public List<Account> getAccounts() {
+	public List<Account> getAccounts() throws SQLException {
 		String sql = "select account_number, customer_id, account_type, balance, created_date from accounts";
 		List<Account> res = new ArrayList<>();
 		
@@ -136,79 +115,184 @@ public class BankingOperations implements BankOperations {
 				ResultSet rs = st.executeQuery(sql);
 				) {
 			while (rs.next()) {
-				Account acc = mapAccount(rs);
-				res.add(acc);
+				res.add(mapAccount(rs));
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
 		}
 		
 		return res;
 	}
 	
-	public void updateBalance(long accId, double balance) {
-		String sql = "update accounts set balance=? where account_number=?";
+	private BigDecimal getBalanceForUpdate(Connection conn, long accId) throws InvalidAccountException, SQLException {
+		String sql = "select balance from accounts where account_number = ? for update";
+		try(PreparedStatement st = conn.prepareStatement(sql)) {
+			st.setLong(1, accId);
+			try (ResultSet rs = st.executeQuery()) {
+				if (rs.next()) return rs.getBigDecimal("balance");
+				else throw new InvalidAccountException("Account not found: " + accId);
+			}
+		}
+	}
+	
+	private void adjustBalance(Connection conn, long accId, BigDecimal amount) throws SQLException {
+		String sql = "update accounts set balance = balance + ? where account_number = ?";
+		try(PreparedStatement st = conn.prepareStatement(sql)) {
+			st.setBigDecimal(1, amount);
+			st.setLong(2, accId);
+			if (st.executeUpdate() != 1)
+				throw new SQLException("Balance update failed for account: " + accId);
+		}
+	}
+	
+	private void insertTransaction(Connection conn, long accId, String type, BigDecimal amount, String ref) throws SQLException {
+		String sql = "insert into transactions (account_number, transaction_type, amount, transaction_ref) values (?, ?, ?, ?)";
+		try (PreparedStatement st = conn.prepareStatement(sql)) {
+			st.setLong(1, accId);
+			st.setString(2, type);
+			st.setBigDecimal(3, amount);
+			st.setString(4, ref);
+			if (st.executeUpdate() != 1)
+				throw new SQLException("Transaction insert failed for account: " + accId);
+		}
+	}
+	
+	@Override
+	public Transaction getTransaction(int transId) throws SQLException {
+		String sql = "select transaction_id, account_number, transaction_type, amount, transaction_ref, transaction_date from transactions where transaction_id = ?";
 		
-		try (
-				Connection conn = DBConnection.getConnection();
+		try (Connection conn = DBConnection.getConnection();
 				PreparedStatement st = conn.prepareStatement(sql);
 				) {
-			st.setDouble(1, balance);
-			st.setLong(2, accId);
-			
-			int rowsAffected = st.executeUpdate();
-			if (rowsAffected != 1)
-				System.out.println("Failed to update correct number of rows");
+			st.setInt(1, transId);
+			try (ResultSet rs = st.executeQuery()) {
+				if (rs.next())
+					return mapTransaction(rs);
+				else throw new SQLException("No transaction found!");
+			}
 		}
-		catch (SQLException e) {
-			e.printStackTrace();
-		}
-	}
-	
-	@Override
-	public Transaction getTransaction() {
-		return null;
 	}
 
 	@Override
-	public List<Transaction> getTransactions(long accId) {
+	public List<Transaction> getTransactions(long accId) throws InvalidAccountException, SQLException {
+		if (getAccount(accId) == null)
+			throw new InvalidAccountException("Account not found: " + accId);
+		
+		String sql = "select transaction_id, account_number, transaction_type, amount, transaction_ref, transaction_date from transactions where account_number=?";
 		List<Transaction> res = new ArrayList<>();
+		
+		try (Connection conn = DBConnection.getConnection();
+				PreparedStatement st = conn.prepareStatement(sql);
+				) {
+			st.setLong(1, accId);
+			try (ResultSet rs = st.executeQuery()) {
+				while (rs.next()) {
+					res.add(mapTransaction(rs));
+				}
+			}
+		}
 		
 		return res;
 	}
 	
 	@Override
-	public void deposit() throws InvalidAccountException {
-		System.out.println("TODO: implement deposit()");
-	}
-
-	@Override
-	public void withdraw() throws InvalidAccountException, InsufficientBalanceException {
-		System.out.println("TODO: implement withdraw()");
-	}
-
-	@Override
-	public void transfer() throws InvalidAccountException, InsufficientBalanceException {
-		System.out.println("TODO: impletment transfer()");
+	public void deposit(long accId, BigDecimal amount) throws InvalidAccountException, SQLException {
+		getAccount(accId);
 		
+		try (Connection conn = DBConnection.getConnection()) {
+			conn.setAutoCommit(false);
+			 try {
+				 adjustBalance(conn, accId, amount);
+				 insertTransaction(conn, accId, "DEPOSIT", amount, NumberGenerator.generateTransactionRef());
+				 
+				 conn.commit();
+			 }
+			 catch (Exception e) {
+				 conn.rollback();
+				 throw e;
+			 }
+		}
+	}
+
+	@Override
+	public void withdraw(long accId, BigDecimal amount) throws InvalidAccountException, InsufficientBalanceException, SQLException {
+		getAccount(accId);
+		
+		try (Connection conn = DBConnection.getConnection()) {
+			conn.setAutoCommit(false);
+			 try {
+				 BigDecimal currBal = getBalanceForUpdate(conn, accId);
+				 
+				 if (currBal.compareTo(amount) < 0)
+					 throw new InsufficientBalanceException("Insufficient balance for transfer!");
+				 
+				 adjustBalance(conn, accId, amount.negate());;
+				 insertTransaction(conn, accId, "WITHDRAW", amount.negate(), NumberGenerator.generateTransactionRef());
+				 
+				 conn.commit();
+			 }
+			 catch (Exception e) {
+				 conn.rollback();
+				 throw e;
+			 }
+		}
+	}
+
+	@Override
+	public String transfer(long fromAcc, long toAcc, BigDecimal amount) throws InvalidAccountException, InsufficientBalanceException, SQLException {
+		if (fromAcc == toAcc)
+			throw new InvalidAccountException("Sender and receiver accounts must be different");
+		
+		String ref = NumberGenerator.generateTransactionRef();
+		try (Connection conn = DBConnection.getConnection()) {
+			conn.setAutoCommit(false);
+			 try {
+				 BigDecimal fromBal = getBalanceForUpdate(conn, fromAcc);
+				 getBalanceForUpdate(conn, toAcc);
+				 
+				 if (fromBal.compareTo(amount) < 0)
+					 throw new InsufficientBalanceException("Insufficient balance for transfer!");
+				 
+				 adjustBalance(conn, fromAcc, amount.negate());
+				 adjustBalance(conn, toAcc, amount);
+				 insertTransaction(conn, fromAcc, "TRANSFER", amount.negate(), ref);
+				 insertTransaction(conn, toAcc, "TRANSFER", amount, ref);
+				 
+				 conn.commit();
+				 return ref;
+			 }
+			 catch (Exception e) {
+				 conn.rollback();
+				 throw e;
+			 }
+		}
 	}
 	
-	private Customer mapCustomer(ResultSet res) throws SQLException {
+	private Customer mapCustomer(ResultSet rs) throws SQLException {
 		Customer temp = new Customer();
-		temp.setId(res.getInt("customer_id"));
-		temp.setName(res.getString("customer_name"));
-		temp.setEmail(res.getString("email"));
-		temp.setPhoneNumber(res.getString("phone"));
+		temp.setId(rs.getInt("customer_id"));
+		temp.setName(rs.getString("customer_name"));
+		temp.setEmail(rs.getString("email"));
+		temp.setPhoneNumber(rs.getString("phone"));
 		return temp;
 	}
 	
-	private Account mapAccount(ResultSet res) throws SQLException {
+	private Account mapAccount(ResultSet rs) throws SQLException {
 		Account temp = new Account();
-		temp.setAccId(res.getLong("account_number"));
-		temp.setCustomerId(res.getInt("customer_id"));
-		temp.setAccountType(res.getString("account_type"));
-		temp.setBalance(res.getDouble("balance"));
-		temp.setCreatedDate(res.getDate("created_date").toLocalDate());
+		temp.setAccId(rs.getLong("account_number"));
+		temp.setCustomerId(rs.getInt("customer_id"));
+		temp.setAccountType(rs.getString("account_type"));
+		temp.setBalance(rs.getBigDecimal("balance"));
+		temp.setCreatedDate(rs.getDate("created_date").toLocalDate());
+		return temp;
+	}
+	
+	private Transaction mapTransaction(ResultSet rs) throws SQLException {
+		Transaction temp = new Transaction();
+		temp.setTransactionId(rs.getInt("transaction_id"));
+		temp.setAccountNumber(rs.getLong("account_number"));
+		temp.setTransactionType(rs.getString("transaction_type"));
+		temp.setAmount(rs.getBigDecimal("amount"));
+		temp.setTransactionRef(rs.getString("transaction_ref"));
+		temp.setTransactionDate(rs.getTimestamp("transaction_date").toLocalDateTime());
 		return temp;
 	}
 	

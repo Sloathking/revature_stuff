@@ -1,18 +1,19 @@
 package com.banking.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class Transaction {
 	private int transactionId;
-	private int accountNumber;
+	private long accountNumber;
 	private String transactionType;
-	private double amount;
+	private BigDecimal amount;
 	private String transactionRef;
 	private LocalDateTime transactionDate;
 	
 	public Transaction() {}
 	
-	public Transaction(int transId, int accNum, String transType, double amt, String transRef) {
+	public Transaction(int transId, long accNum, String transType, BigDecimal amt, String transRef) {
 		this.transactionId = transId;
 		this.accountNumber = accNum;
 		this.transactionType = transType;
@@ -23,9 +24,12 @@ public class Transaction {
 
 	@Override
 	public String toString() {
-		return "Transaction [transactionId=" + transactionId + ", accountNumber=" + accountNumber + ", transactionType="
-				+ transactionType + ", amount=" + amount + ", transactionRef=" + transactionRef + ", transactionDate="
-				+ transactionDate + "]";
+		return "Transaction ID: " + transactionId
+				+ "\tAccount Number: " + accountNumber
+				+ "\tTransaction Type: " + transactionType
+				+ "\tAmount: " + amount
+				+ "\tTransaction Reference: " + transactionRef
+				+ "\tTransaction Date: " + transactionDate;
 	}
 
 	public int getTransactionId() {
@@ -36,11 +40,11 @@ public class Transaction {
 		this.transactionId = transactionId;
 	}
 
-	public int getAccountNumber() {
+	public long getAccountNumber() {
 		return accountNumber;
 	}
 
-	public void setAccountNumber(int accountNumber) {
+	public void setAccountNumber(long accountNumber) {
 		this.accountNumber = accountNumber;
 	}
 
@@ -52,11 +56,11 @@ public class Transaction {
 		this.transactionType = transactionType;
 	}
 
-	public double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 

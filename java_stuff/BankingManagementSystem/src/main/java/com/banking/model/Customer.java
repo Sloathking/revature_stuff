@@ -53,7 +53,7 @@ public class Customer {
 
 	@Override
 	public String toString() {
-		return "Customer id: " + id + ", name: " + name + ", email: " + email + ", phoneNumber: " + phoneNumber;
+		return "Customer id: " + id + "\tname: " + name + "\temail: " + email + "\tphoneNumber: " + phoneNumber;
 	}
 	
 }

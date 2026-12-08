@@ -1,17 +1,18 @@
 package com.banking.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class Account {
 	private long accId;
 	private int customerId;
 	private String accountType;
-	private double balance;
+	private BigDecimal balance;
 	LocalDate createdDate;
 	
 	public Account() {}
 	
-	public Account(long accId, int custId, String accType, double bal) {
+	public Account(long accId, int custId, String accType, BigDecimal bal) {
 		this.accId = accId;
 		this.customerId = custId;
 		this.accountType = accType;
@@ -21,8 +22,7 @@ public class Account {
 
 	@Override
 	public String toString() {
-		return "Account [accId=" + accId + ", customerId=" + customerId + ", accountType=" + accountType + ", balance="
-				+ balance + ", createdDate=" + createdDate + "]";
+		return "Account ID: " + accId + "\tCustomer ID: " + customerId + "\tAccount Type: " + accountType + "\tBalance: " + balance + "\tCreated Date: " + createdDate;
 	}
 
 	// getters / setters
@@ -50,11 +50,11 @@ public class Account {
 		this.accountType = accountType;
 	}
 
-	public double getBalance() {
+	public BigDecimal getBalance() {
 		return balance;
 	}
 
-	public void setBalance(double balance) {
+	public void setBalance(BigDecimal balance) {
 		this.balance = balance;
 	}
 
@@ -65,6 +65,5 @@ public class Account {
 	public void setCreatedDate(LocalDate createdDate) {
 		this.createdDate = createdDate;
 	}
-	
 	
 }

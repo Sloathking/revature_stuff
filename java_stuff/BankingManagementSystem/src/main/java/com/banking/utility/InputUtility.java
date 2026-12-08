@@ -15,7 +15,6 @@ public class InputUtility {
 	
 	public static void pause() {
 		sc.nextLine();
-		sc.close();
 	}
 	
 	public static Long readLong(String prompt) {
