@@ -22,7 +22,7 @@ public class Account {
 
 	@Override
 	public String toString() {
-		return "Account ID: " + accId + "\tCustomer ID: " + customerId + "\tAccount Type: " + accountType + "\tBalance: " + balance + "\tCreated Date: " + createdDate;
+		return "Account ID: " + accId + " | Customer ID: " + customerId + " | Account Type: " + accountType + " | Balance: " + balance + " | Created Date: " + createdDate;
 	}
 
 	// getters / setters

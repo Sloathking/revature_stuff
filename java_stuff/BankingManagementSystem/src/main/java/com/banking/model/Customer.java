@@ -17,6 +17,11 @@ public class Customer {
 		System.out.println("Customer Created! Account Number: " + this.id + " | Name: " + this.name + " | Email: " + this.email + " | Phone Number: " + this.phoneNumber);
 	}
 
+	@Override
+	public String toString() {
+		return "Customer ID: " + id + " | Name: " + name + " | Email: " + email + " | Phone Number: " + phoneNumber;
+	}
+	
 	// getters / setters
 	public int getId() {
 		return id;
@@ -50,10 +55,5 @@ public class Customer {
 		this.phoneNumber = phoneNumber;
 	}
 	
-
-	@Override
-	public String toString() {
-		return "Customer id: " + id + "\tname: " + name + "\temail: " + email + "\tphoneNumber: " + phoneNumber;
-	}
 	
 }

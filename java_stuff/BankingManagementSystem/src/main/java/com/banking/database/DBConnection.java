@@ -16,7 +16,7 @@ public class DBConnection {
 			if (conn != null) return conn;
 		}
 		catch (SQLException e) {
-			e.printStackTrace();
+			System.out.println(e.getMessage());
 		}
 		return null;
 	}

@@ -25,11 +25,11 @@ public class Transaction {
 	@Override
 	public String toString() {
 		return "Transaction ID: " + transactionId
-				+ "\tAccount Number: " + accountNumber
-				+ "\tTransaction Type: " + transactionType
-				+ "\tAmount: " + amount
-				+ "\tTransaction Reference: " + transactionRef
-				+ "\tTransaction Date: " + transactionDate;
+				+ " | Account Number: " + accountNumber
+				+ " | Transaction Type: " + transactionType
+				+ " | Amount: " + amount
+				+ " | Transaction Reference: " + transactionRef
+				+ " | Transaction Date: " + transactionDate;
 	}
 
 	public int getTransactionId() {
