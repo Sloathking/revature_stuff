@@ -8,7 +8,7 @@ public class Account {
 	private int customerId;
 	private String accountType;
 	private BigDecimal balance;
-	LocalDate createdDate;
+	private LocalDate createdDate;
 	
 	public Account() {}
 	

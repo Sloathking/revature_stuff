@@ -201,7 +201,7 @@ public class BankingOperations implements BankOperations {
 			conn.setAutoCommit(false);
 			 try {
 				 adjustBalance(conn, accId, amount);
-				 insertTransaction(conn, accId, "DEPOSIT", amount, NumberGenerator.generateTransactionRef());
+				 insertTransaction(conn, accId, "DEPOSIT", amount,"DEP-" + NumberGenerator.generateRef());
 				 
 				 conn.commit();
 			 }
@@ -225,7 +225,7 @@ public class BankingOperations implements BankOperations {
 					 throw new InsufficientBalanceException("Insufficient balance for transfer!");
 				 
 				 adjustBalance(conn, accId, amount.negate());;
-				 insertTransaction(conn, accId, "WITHDRAW", amount.negate(), NumberGenerator.generateTransactionRef());
+				 insertTransaction(conn, accId, "WITHDRAW", amount.negate(), "WDL-" + NumberGenerator.generateRef());
 				 
 				 conn.commit();
 			 }
@@ -241,7 +241,7 @@ public class BankingOperations implements BankOperations {
 		if (fromAcc == toAcc)
 			throw new InvalidAccountException("Sender and receiver accounts must be different");
 		
-		String ref = NumberGenerator.generateTransactionRef();
+		String ref = "TRF-" + NumberGenerator.generateRef();
 		try (Connection conn = DBConnection.getConnection()) {
 			conn.setAutoCommit(false);
 			 try {

@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.banking.operations.BankingOperations;
+import com.banking.utility.DisplayUtility;
 import com.banking.utility.InputUtility;
 import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.InvalidAccountException;
@@ -35,10 +36,10 @@ public class Main {
 				break;
 			case 4:
 				running = false;
-				log.trace("Exiting Management System");
+				System.out.println("Exiting Management System");
 				break;
 			default:
-				log.trace("Invalid option!");
+				System.out.println("Invalid option!");
 				break;
 			}
 		}
@@ -105,20 +106,18 @@ public class Main {
 		String email = InputUtility.readString("Email: ");
 		String phone = InputUtility.readString("Phone: ");
 		Integer id = bank.createCustomer(name, email, phone);
-		log.trace("Customer created! ID: " + id);
+		System.out.println("Customer created! ID: " + id);
 	}
 	
 	private static void getCustomer() throws SQLException {
 		Integer id = InputUtility.readInt("Enter Customer ID: ");
 		Customer temp = bank.getCustomer(id);
-		log.trace(temp.toString());
+		System.out.println(DisplayUtility.customerDetails(temp));
 	}
 	
 	private static void getCustomers() throws SQLException {
 		List<Customer> customers = bank.getCustomers();
-		for (Customer c : customers) {
-			log.trace(c.toString());
-		}
+		System.out.println(DisplayUtility.customerTable(customers));
 	}
 	
 	private static void printAccMenu() {
@@ -178,22 +177,20 @@ public class Main {
 			return;
 		}
 		Long id = bank.createAccount(custId, accType);
-		log.trace("Account Created! ID: " + id);
+		System.out.println("Account Created! ID: " + id);
 	}
 	
 	private static void getAccount() throws SQLException, InvalidAccountException {
 		long id = InputUtility.readLong("Enter account number: ");
 		Account acc;
 		acc = bank.getAccount(id);
-		log.trace(acc.toString());
+		System.out.println(DisplayUtility.accountDetails(acc));
 	}
 	
 	private static void getAccounts() throws InvalidAccountException, SQLException {
 		List<Account> accs;
 		accs = bank.getAccounts();
-		for (Account a : accs) {
-			log.trace(a.toString());
-		}
+		System.out.println(DisplayUtility.accountTable(accs));
 	}
 	
 	private static void printTransMenu() {
@@ -239,17 +236,14 @@ public class Main {
 		}
 		catch (InvalidAccountException e) {
 			log.warn("Account not found!");
-			System.out.println("Account not found!");
 			InputUtility.pause();
 		}
 		catch (InsufficientBalanceException e) {
 			log.warn("Account balance insufficient!");
-			System.out.println("Account balance insufficient!");
 			InputUtility.pause();
 		}
 		catch (SQLException e) {
 			log.error("Database error: " + e.getMessage());
-			System.out.println("Database error: " + e.getMessage());
 			InputUtility.pause();
 		}
 	}
@@ -257,9 +251,7 @@ public class Main {
 	private static void getTransactionsForAccount() throws SQLException, InvalidAccountException {
 		long accId = InputUtility.readLong("Enter account number: ");
 		List<Transaction> transactions = bank.getTransactions(accId);
-		for (Transaction t : transactions) {
-			log.trace(t.toString());
-		}
+		System.out.println(DisplayUtility.transactionTable(transactions));
 	}
 	
 	private static void deposit() throws SQLException, InvalidAccountException {
@@ -279,7 +271,7 @@ public class Main {
 		long toAcc = InputUtility.readLong("Enter account number to deposit from: ");
 		BigDecimal amount = InputUtility.readAmount("Enter amount to transfer: ");
 		String ref = bank.transfer(fromAcc, toAcc, amount);
-		log.trace("Transaction Reference: " + ref);
+		System.out.println("Transaction Reference: " + ref);
 	}
 	
 }

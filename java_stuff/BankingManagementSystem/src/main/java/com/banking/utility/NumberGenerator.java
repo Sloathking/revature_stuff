@@ -4,8 +4,8 @@ import java.util.UUID;
 
 public class NumberGenerator {
 
-	public static String generateTransactionRef() {
+	public static String generateRef() {
 		String refnum = UUID.randomUUID().toString();
-		return "TRF-" + refnum;
+		return refnum;
 	}
 }
