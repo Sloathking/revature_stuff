@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <p id="mark" >This is a paragraph of text.</p>
+    <p>This is another paragraph of text.</p>
+    <p class="test">This is a paragraph of text.</p>
+    <script>
+        let mark = document.getElementById("mark");
+        mark.style.background = "red";
+        let matches = document.getElementsByTagName("p");
+        document.write(`The number of matching tags: ${matches.length}`)
+        let test = document.getElementsByClassName("test");
+        document.write(`The length of test is: ${test.length}`)
+        test[0].style.fontWeight = "bold";
+    </script>
+</body>
+</html>
