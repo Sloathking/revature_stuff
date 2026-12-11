@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Search for your favorite Pokemon!</h1>
+    <input type="text" placeholder="Enter name..." id="inputBox">
+    <button onclick="search()">CATCH!</button>
+    <div id="results">
+
+    </div>
+    <script>
+        const api = "https://pokeapi.co/api/v2/pokemon/";
+        const inputBox = document.getElementById("inputBox")
+        const resultsDiv = document.getElementById("results")
+        async function search() {
+            let name = inputBox.value.toLowerCase();
+            let data = await getPokemon(name);
+            resultsDiv.innerHTML = toCard(data);
+        }
+
+        async function getPokemon(name) {
+            try {
+                const res = await fetch(api + name);
+                if (!res.ok) throw new Error("Not found!")
+                return res.json();                
+            }
+            catch (error) {
+                console.log(error);
+            }
+        }
+
+        function toCard(p) {
+            console.log(p);
+            let output = "";
+            output += `<img src="${p.sprites.front_default}"><br>`;
+            output += `${p.name} #${p.id}<br>`;
+            p.stats.forEach(stat => {
+                output += `${stat.stat.name} ${stat.base_stat}<br>`;
+            });
+            return output;
+            // const types = p.types
+            // .map(t => t.type.name).join(", ");
+            // return `<img src="${p.sprites.front_default}"> <h3>${p.name}</h3><p>${types}</p>`
+        }
+    </script>
+</body>
+</html>

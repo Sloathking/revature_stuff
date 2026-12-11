@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON stuff</title>
+</head>
+<body>
+    <h2>Login Form</h2>
+
+    Username:
+    <input type="text" id="username">
+    <br><br>
+
+    Password:
+    <input type="password" id="password">
+    <br><br>
+
+    <button onclick="login()">Login</button>
+
+    <h3 id="result"></h3>
+
+    <script>
+        document.body.style.background = "grey";
+        function login() {
+            // get data from form
+            let username = document.getElementById("username").value;
+            let password = document.getElementById("password").value;
+    
+            // create js object
+            let user = { username, password };
+    
+            // convert to json
+            let userJSON = JSON.stringify(user);
+            console.log(`JSON date: ${userJSON}`);
+
+            let parseData = JSON.parse(userJSON);
+            console.log(`Parsed JSON: ${parseData}`)
+
+            if (parseData.username === 'admin' && parseData.password === "password") {
+                document.getElementById("result").innerHTML = `Login Successful. Welcome, ${parseData.username}!`;
+            }
+            else {
+                document.getElementById("result").innerHTML = `DENIED!`;
+            }
+        }
+
+    </script>
+</body>
+</html>

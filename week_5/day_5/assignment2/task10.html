@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 10 - User Dashboard</title>
+</head>
+<body>
+    <h1>User Dashboard</h1>
+    <input type="number" id="userId" min="1" max="1" value="1">
+    <button id="showBtn">Show Dashboard</button>
+    <div id="result"></div>
+    <script>
+        const BASE = "https://jsonplaceholder.typicode.com";
+        const result = document.getElementById("result");
+
+        async function getJSON(url) {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`HTTP error! Status: ${res.status}`);
+            return res.json();
+        }
+
+        async function showDashboard(id) {
+            result.textContent = "Loading...";
+            try {
+                console.time("parallel");
+                const [user, posts, todos] = await Promise.all([
+                    getJSON(`${BASE}/users/${id}`),
+                    getJSON(`${BASE}/posts?userId=${id}`),
+                    getJSON(`${BASE}/todos?userId=${id}`),
+                ]);
+                console.timeEnd("parallel");
+
+                const done = todos.filter(t => t.completed).length;
+
+                result.textContent = "";
+                const add = (tag, text) => {;
+                    const el = document.createElement(tag)
+                    el.textContent = text;
+                    result.appendChild(el);
+                }
+                add("h2", `${user.name} (${user.company.name})`);
+                add("p", `Posts: ${posts.length}`);
+                posts.slice(0, 3).forEach(post => add("li", post.title));
+                add("p", `Todos: ${done} of ${todos.length} completed`);
+
+                await compareTimes(id);
+            }
+            catch (err) {
+                result.textContent = `Could not load dashboard: ${err.message}`;
+            }
+        }
+
+        async function compareTimes(id) {
+            console.time("sequential");
+            await getJSON(`${BASE}/users/${id}`);
+            await getJSON(`${BASE}/posts?userId=${id}`);
+            await getJSON(`${BASE}/todos?userId=${id}`);
+            console.timeEnd("sequential");
+        }
+
+        document.getElementById("showBtn").addEventListener("click", () => {
+            showDashboard(document.getElementById("userId").value);
+        })
+    </script>
+</body>
+</html>
