@@ -258,12 +258,14 @@ public class Main {
 		long accId = InputUtility.readLong("Enter account number: ");
 		BigDecimal amount = InputUtility.readAmount("Enter amount to deposit: ");
 		bank.deposit(accId, amount);
+		System.out.println("Deposit successful!");
 	}
 	
 	private static void withdraw() throws SQLException, InvalidAccountException, InsufficientBalanceException {
 		long accId = InputUtility.readLong("Enter account number: ");
 		BigDecimal amount = InputUtility.readAmount("Enter amount to withdraw: ");
 		bank.withdraw(accId, amount);
+		System.out.println("Withdraw successful!");
 	}
 	
 	private static void transfer() throws SQLException, InvalidAccountException, InsufficientBalanceException {
