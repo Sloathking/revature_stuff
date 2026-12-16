@@ -14,7 +14,6 @@ public class Customer {
 		this.name = name;
 		this.email = email;
 		this.phoneNumber = phoneNumber;
-		System.out.println("Customer Created! Account Number: " + this.id + " | Name: " + this.name + " | Email: " + this.email + " | Phone Number: " + this.phoneNumber);
 	}
 
 	@Override

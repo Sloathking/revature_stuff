@@ -77,6 +77,7 @@ public class BankingOperations implements BankOperations {
 				Connection conn = DBConnection.getConnection();
 				PreparedStatement st = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
 				) {
+			getCustomer(custId);
 			st.setInt(1, custId);
 			st.setString(2, accType);
 			int rowsAffected = st.executeUpdate();
@@ -194,12 +195,15 @@ public class BankingOperations implements BankOperations {
 	}
 	
 	@Override
-	public void deposit(long accId, BigDecimal amount) throws InvalidAccountException, SQLException {
+	public void deposit(long accId, BigDecimal amount) throws InvalidAccountException, SQLException, IllegalArgumentException {
 		getAccount(accId);
 		
 		try (Connection conn = DBConnection.getConnection()) {
 			conn.setAutoCommit(false);
 			 try {
+				 if (amount.compareTo(BigDecimal.ZERO) < 1)
+					 throw new IllegalArgumentException("Negative amounts not allowed!");
+				 
 				 adjustBalance(conn, accId, amount);
 				 insertTransaction(conn, accId, "DEPOSIT", amount,"DEP-" + NumberGenerator.generateRef());
 				 
@@ -219,13 +223,16 @@ public class BankingOperations implements BankOperations {
 		try (Connection conn = DBConnection.getConnection()) {
 			conn.setAutoCommit(false);
 			 try {
+				 if (amount.compareTo(BigDecimal.ZERO) < 1)
+					 throw new IllegalArgumentException("Negative amounts not allowed!");
+				 
 				 BigDecimal currBal = getBalanceForUpdate(conn, accId);
 				 
 				 if (currBal.compareTo(amount) < 0)
-					 throw new InsufficientBalanceException("Insufficient balance for transfer!");
+					 throw new InsufficientBalanceException("Insufficient balance for withdrawal!");
 				 
 				 adjustBalance(conn, accId, amount.negate());;
-				 insertTransaction(conn, accId, "WITHDRAW", amount.negate(), "WDL-" + NumberGenerator.generateRef());
+				 insertTransaction(conn, accId, "WITHDRAWAL", amount.negate(), "WDL-" + NumberGenerator.generateRef());
 				 
 				 conn.commit();
 			 }
@@ -245,6 +252,9 @@ public class BankingOperations implements BankOperations {
 		try (Connection conn = DBConnection.getConnection()) {
 			conn.setAutoCommit(false);
 			 try {
+				 if (amount.compareTo(BigDecimal.ZERO) < 1)
+					 throw new IllegalArgumentException("Negative amounts not allowed!");
+				 
 				 BigDecimal fromBal = getBalanceForUpdate(conn, fromAcc);
 				 getBalanceForUpdate(conn, toAcc);
 				 

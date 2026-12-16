@@ -22,7 +22,7 @@ public interface BankOperations {
 	// transaction operations
 	public Transaction getTransaction(int transId) throws SQLException;
 	public List<Transaction> getTransactions(long accId) throws InvalidAccountException, SQLException;
-	public void deposit(long accId, BigDecimal value) throws InvalidAccountException, SQLException;
+	public void deposit(long accId, BigDecimal value) throws InvalidAccountException, SQLException, IllegalArgumentException;
 	public void withdraw(long accId, BigDecimal value) throws InvalidAccountException, InsufficientBalanceException, SQLException;
 	public String transfer(long fromAcc, long toAcc, BigDecimal amount) throws InvalidAccountException, InsufficientBalanceException, SQLException;
 }

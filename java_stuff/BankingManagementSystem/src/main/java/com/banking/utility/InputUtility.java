@@ -41,7 +41,6 @@ public class InputUtility {
 		}
 	}
 	
-	// string
 	public static String readString(String prompt) {
 		while (true) {
 			System.out.print(prompt);
@@ -51,7 +50,6 @@ public class InputUtility {
 		}
 	}
 	
-	// double
 	public static BigDecimal readAmount(String prompt) {
 		while (true) {
 			System.out.print(prompt);
@@ -61,7 +59,7 @@ public class InputUtility {
 				System.out.println("Amount must be greater than zero.");
 			}
 			catch (NumberFormatException e) {
-				System.out.println("Please enter a valid whole number");
+				System.out.println("Please enter a valid positive number");
 			}
 		}
 	}

@@ -95,7 +95,7 @@ set1.formSize = 12;
 console.log(set1.formSize);
 
 function printSettings(settings : Readonly<Settings>) : void {
-    settings.formSize = 12;
+    // settings.formSize = 12;
 }
 
 printSettings(set1);

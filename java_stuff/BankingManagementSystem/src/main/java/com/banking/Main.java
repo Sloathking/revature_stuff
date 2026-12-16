@@ -17,7 +17,7 @@ import com.banking.model.*;
 public class Main {
 	public static BankOperations bank = new BankingOperations();
 	
-	private static final Logger log = LoggerFactory.getLogger(BankingOperations.class);
+	private static final Logger log = LoggerFactory.getLogger(Main.class);
 
 	public static void main(String[] args) {
 		boolean running = true;
@@ -254,7 +254,7 @@ public class Main {
 		System.out.println(DisplayUtility.transactionTable(transactions));
 	}
 	
-	private static void deposit() throws SQLException, InvalidAccountException {
+	private static void deposit() throws SQLException, InvalidAccountException, InsufficientBalanceException {
 		long accId = InputUtility.readLong("Enter account number: ");
 		BigDecimal amount = InputUtility.readAmount("Enter amount to deposit: ");
 		bank.deposit(accId, amount);
@@ -270,7 +270,7 @@ public class Main {
 	
 	private static void transfer() throws SQLException, InvalidAccountException, InsufficientBalanceException {
 		long fromAcc = InputUtility.readLong("Enter account number to withdraw from: ");
-		long toAcc = InputUtility.readLong("Enter account number to deposit from: ");
+		long toAcc = InputUtility.readLong("Enter account number to deposit to: ");
 		BigDecimal amount = InputUtility.readAmount("Enter amount to transfer: ");
 		String ref = bank.transfer(fromAcc, toAcc, amount);
 		System.out.println("Transaction Reference: " + ref);

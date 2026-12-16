@@ -18,14 +18,9 @@ public class DBConnection {
 		String username = p.getProperty("username");
 		String password = p.getProperty("password");
 		
-		try {
-			Connection conn = DriverManager.getConnection(url, username, password);
-			if (conn != null) return conn;
-		}
-		catch (SQLException e) {
-			System.out.println(e.getMessage());
-		}
-		return null;
+		Connection conn = DriverManager.getConnection(url, username, password);
+		if (conn != null) return conn;
+		else throw new SQLException();
 	}
 	
 	private static synchronized Properties loadProperties() throws SQLException {

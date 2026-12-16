@@ -17,7 +17,6 @@ import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
@@ -155,7 +154,7 @@ class BankingOperationsTest {
 		Long accNo = bank.createAccount(1, "Savings");
 
 		assertEquals(1001L, accNo.longValue());
-		verify(ps).setInt(1, 1);
+		verify(ps, times(2)).setInt(1, 1);
 		verify(ps).setString(2, "Savings");
 	}
 
@@ -268,7 +267,6 @@ class BankingOperationsTest {
 	}
 
 	@Test
-	@Disabled("Enable once BankingOperations rejects amounts <= 0 (validation rules 4 and 5)")
 	void deposit_rejectsNonPositiveAmount() throws Exception {
 		when(rs.next()).thenReturn(true);
 		stubAccountColumns("500.00");
@@ -289,7 +287,7 @@ class BankingOperationsTest {
 
 		// once for the balance update (index 1) and once for the transaction row (index 3)
 		verify(ps, times(2)).setBigDecimal(anyInt(), eq(amount.negate()));
-		verify(ps).setString(2, "WITHDRAW");          // must match the CHECK constraint in bank_proj.sql
+		verify(ps).setString(2, "WITHDRAWAL");          // must match the CHECK constraint in bank_proj.sql
 		verify(conn).commit();
 		verify(conn, never()).rollback();
 	}

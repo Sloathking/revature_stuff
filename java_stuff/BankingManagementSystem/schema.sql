@@ -26,7 +26,7 @@ create table if not exists transactions (
     amount				decimal(12,2) not null,
     transaction_ref		varchar(50) not null,
     transaction_date	timestamp not null default current_timestamp,
-    check (transaction_type in('DEPOSIT', 'WITHDRAW', 'TRANSFER'))
+    check (transaction_type in('DEPOSIT', 'WITHDRAWAL', 'TRANSFER'))
 );
 
 select * from transactions;
