@@ -13,6 +13,7 @@ public interface BankOperations {
 	public Integer createCustomer(String name, String email, String number) throws SQLException;
 	public Customer getCustomer(int id) throws SQLException;
 	public List<Customer>getCustomers() throws SQLException;
+	public List<Account> getAccountsForCustomer(int custId) throws SQLException;
 	
 	// account operations
 	public Long createAccount(int custId, String accType) throws SQLException;

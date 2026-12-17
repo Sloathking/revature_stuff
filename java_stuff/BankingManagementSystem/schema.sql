@@ -28,5 +28,3 @@ create table if not exists transactions (
     transaction_date	timestamp not null default current_timestamp,
     check (transaction_type in('DEPOSIT', 'WITHDRAWAL', 'TRANSFER'))
 );
-
-select * from transactions;

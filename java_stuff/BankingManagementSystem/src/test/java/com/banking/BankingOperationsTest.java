@@ -191,6 +191,59 @@ class BankingOperationsTest {
 
 		assertEquals(2, accounts.size());
 	}
+	
+	// ---------- getAccountsForCustomer ----------
+
+	@Test
+	void getAccountsForCustomer_returnsAllRowsForThatCustomer() throws Exception {
+		when(rs.next()).thenReturn(true, true, false);
+		stubAccountColumns("500.00");
+
+		List<Account> accounts = bank.getAccountsForCustomer(1);
+
+		assertEquals(2, accounts.size());
+		verify(ps).setInt(1, 1);                       // customer ID is bound as the parameter
+	}
+
+	@Test
+	void getAccountsForCustomer_mapsColumnsCorrectly() throws Exception {
+		when(rs.next()).thenReturn(true, false);
+		stubAccountColumns("500.00");
+
+		Account acc = bank.getAccountsForCustomer(1).get(0);
+
+		assertEquals(1001L, acc.getAccId());
+		assertEquals(1, acc.getCustomerId());
+		assertEquals("Savings", acc.getAccountType());
+		assertEquals(new BigDecimal("500.00"), acc.getBalance());
+		assertEquals(LocalDate.of(2026, 12, 1), acc.getCreatedDate());
+	}
+
+	@Test
+	void getAccountsForCustomer_returnsEmptyListWhenCustomerHasNoAccounts() throws Exception {
+		when(rs.next()).thenReturn(false);
+
+		List<Account> accounts = bank.getAccountsForCustomer(99);
+
+		assertNotNull(accounts);
+		assertTrue(accounts.isEmpty());
+	}
+
+	@Test
+	void getAccountsForCustomer_filtersByCustomerIdInQuery() throws Exception {
+		when(rs.next()).thenReturn(false);
+
+		bank.getAccountsForCustomer(1);
+
+		verify(conn).prepareStatement(contains("where customer_id = ?"));
+	}
+
+	@Test
+	void getAccountsForCustomer_propagatesSqlException() throws Exception {
+		when(ps.executeQuery()).thenThrow(new SQLException("boom"));
+
+		assertThrows(SQLException.class, () -> bank.getAccountsForCustomer(1));
+	}
 
 	// ---------- getTransactions ----------
 

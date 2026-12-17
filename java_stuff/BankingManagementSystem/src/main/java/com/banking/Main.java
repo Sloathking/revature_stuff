@@ -65,7 +65,8 @@ public class Main {
 		System.out.println("1. Create Customer");
 		System.out.println("2. Get Customer");
 		System.out.println("3. Get All Customers");
-		System.out.println("4. Back to Main Menu");
+		System.out.println("4. Get All Accounts for Customer");
+		System.out.println("5. Back to Main Menu");
 		System.out.print("Enter your choice: ");
 	}
 	
@@ -89,6 +90,9 @@ public class Main {
 					InputUtility.pause();
 					break;
 				case 4:
+					getCustomerAccounts();
+					InputUtility.pause();
+				case 5:
 					running = false;
 					break;
 				}
@@ -118,6 +122,16 @@ public class Main {
 	private static void getCustomers() throws SQLException {
 		List<Customer> customers = bank.getCustomers();
 		System.out.println(DisplayUtility.customerTable(customers));
+	}
+	
+	private static void getCustomerAccounts() throws SQLException {
+		Integer id = InputUtility.readInt("Enter Customer ID: ");
+		List<Account> res = bank.getAccountsForCustomer(id);
+		if (res.isEmpty()) {
+			System.out.println("Customer does not exists or no accounts found.");
+		}
+		else
+			System.out.println(DisplayUtility.accountTable(res));
 	}
 	
 	private static void printAccMenu() {

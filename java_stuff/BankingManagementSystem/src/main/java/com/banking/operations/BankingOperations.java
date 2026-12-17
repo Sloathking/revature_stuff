@@ -69,6 +69,24 @@ public class BankingOperations implements BankOperations {
 		
 		return res;
 	}
+	
+	@Override
+	public List<Account> getAccountsForCustomer(int custId) throws SQLException {
+		String sql = "select account_number, customer_id, account_type, balance, created_date from accounts where customer_id = ?";
+		List<Account> res = new ArrayList<>();
+		
+		try (Connection conn = DBConnection.getConnection();
+				PreparedStatement st = conn.prepareStatement(sql);
+				) {
+			st.setInt(1, custId);
+			try (ResultSet rs = st.executeQuery()) {
+				while (rs.next())
+					res.add(mapAccount(rs));
+			}
+		}
+		
+		return res;
+	}
 
 	@Override
 	public Long createAccount(int custId, String accType) throws SQLException {
