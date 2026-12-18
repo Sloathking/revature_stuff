@@ -92,6 +92,7 @@ public class Main {
 				case 4:
 					getCustomerAccounts();
 					InputUtility.pause();
+					break;
 				case 5:
 					running = false;
 					break;
