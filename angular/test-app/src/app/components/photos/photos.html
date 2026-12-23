@@ -1,0 +1,17 @@
+<h1 class="text-center">Top 100 Photos</h1>
+<table class="table table-bordered">
+    <thead class="thead-dark">
+        <th>ID</th>
+        <th>Title</th>
+        <th>Photo</th>
+    </thead>
+    <tbody>
+        @for(photo of photos(); track $index) {
+            <tr>
+                <th>{{$index + 1}}</th>
+                <td>{{ photo.title }}</td>
+                <td><img src="{{ photo.url }}" alt="{{ photo.title }}"/></td>
+            </tr>
+        }
+    </tbody>
+</table>

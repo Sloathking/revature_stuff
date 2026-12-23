@@ -1,0 +1,19 @@
+<h2 class="text-center">Employee List</h2>
+<table class="table table-bordered">
+    <thead class="thead-dark">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Position</th>
+        </tr>
+    </thead>
+    <tbody>
+        @for(employee of employees; track employee.id) {
+            <tr>
+                <td>{{employee.id}}</td>
+                <td>{{employee.name}}</td>
+                <td>{{employee.position}}</td>
+            </tr>
+        }
+    </tbody>
+</table>
