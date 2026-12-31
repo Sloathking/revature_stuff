@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CartStore } from '../../services/cart-store';
+import { Auth } from '../../services/auth';
 
 @Component({
   imports: [RouterLink],
@@ -7,4 +9,8 @@ import { RouterLink } from '@angular/router';
   styleUrl: './navbar.css',
   templateUrl: './navbar.html',
 })
-export class Navbar {}
+export class Navbar {
+  cart = inject(CartStore);
+
+  auth = inject(Auth);
+}

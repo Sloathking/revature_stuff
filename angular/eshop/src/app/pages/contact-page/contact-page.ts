@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
+import { Navbar } from '../../components/navbar/navbar';
 
 @Component({
-  imports: [],
+  imports: [Navbar],
   selector: 'app-contact-page',
   styleUrl: './contact-page.css',
   templateUrl: './contact-page.html',

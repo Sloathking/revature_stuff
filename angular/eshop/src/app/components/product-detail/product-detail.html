@@ -1,16 +1,22 @@
-<h1 class="text-center">Product Detail</h1>
 <div class="container">
     <div class="row">
         <div class="col-md-6">
             <div class="wrapper">
-                <img [src]="product()?.image" class="img-fluid" alt="">
+                <img [src]="product()?.image" class="img-fluid" alt="{{ product()?.title }}">
             </div>
         </div>
         <div class="col-md-6">
             <div class="wrapper">
                 <h2>{{ product()?.title }}</h2>
+                <p class="card-text mt-auto">
+                    <span class="badge badge-secondary">{{ product()?.category }}</span>
+                </p>
                 <p>{{ product()?.description }}</p>
                 <h3>{{ product()?.price | currency }}</h3>
+                <button class="btn btn-primary" (click)="addToCart()">Add to Cart</button>
+                @if(added()) {
+                    <p class="text-success">Item added to cart!</p>
+                }
             </div>
         </div>
     </div>
